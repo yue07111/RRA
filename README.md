@@ -38,6 +38,8 @@ bash RRA/RoadDescription/run_all.sh 11079
 
 先安装 Node.js 22+，在 `ConsultationLetters` 运行 `npm ci`，再按两个模块的 README 配好 Python 和工程数据。第一次可用以下命令创建本机配置；`-n` 会保留已有文件。
 
+系统 Node.js 版本不足时，可将官方 Node.js 22+ 解压到本机目录，并让 `RoadDescription/.tools/node` 指向该安装目录；`run_all.sh` 会自动选用其中的 `bin/node`，也支持已有的 NVM 安装。安装征询函依赖时须将该 `bin` 目录加入当前终端的 `PATH`。报告默认使用 `RoadDescription/.venv/bin/python`；`.tools/` 和 `.venv/` 均不提交到 Git。
+
 ```bash
 cp -n ConsultationLetters/.env.example ConsultationLetters/.env.local
 cp -n RoadDescription/.env.example RoadDescription/.env
@@ -94,6 +96,25 @@ git push -u origin feature/route-comparison
 ```
 
 在 GitHub 上从功能分支向 `main` 创建 Pull Request。PR 合并后，其他同事可在保存好手头工作后运行 `git switch main` 和 `git pull --ff-only origin main`，从更新后的 `main` 开下一条任务分支。提交与同步历史见[工程交接记录](RoadDescription/changesummary.txt)。
+
+### 没有上游写权限时使用 fork
+
+在自己的 GitHub 账号下 fork `qspang/RRA`，本地只保留一份完整 RRA 检出：`origin` 指向自己的 fork，`upstream` 指向 `https://github.com/qspang/RRA.git`。例如本次接手使用 `git@github.com:yue07111/RRA.git` 作为 `origin`，在 `feature/route-comparison` 开发；无需在 `RoadDescription/` 内再初始化仓库。首次配置可执行 `git config remote.pushDefault origin` 和 `git config pull.ff only`。
+
+每次开始改动前，先确认工作区干净，再把上游更新合入当前功能分支。已有未提交修改时先检查并保存，不直接覆盖：
+
+```bash
+git status -sb
+git fetch origin
+git pull --no-rebase --ff upstream main
+# 修改代码，运行相关测试并更新 RoadDescription/changesummary.txt
+git add <本次实际修改的文件>
+git diff --cached --stat
+git commit -m "说明本次修改"
+git push -u origin HEAD
+```
+
+这里显式使用 merge 保留已推送功能分支的历史；上游与当前分支都产生新提交时，解决冲突并重新验证后再推送。通过 GitHub 从自己 fork 的功能分支向 `qspang/RRA:main` 提交 PR，由上游维护者合并。`origin/main` 可在干净工作区切回 `main` 后通过 `git pull --ff-only upstream main`、`git push origin main` 同步；完成后切回开发分支。本机 GIS、`.env`、账号数据库、模型密钥和生成报告继续按各模块的忽略规则保存，不随代码推送。
 
 ### 换电脑时交接什么
 

@@ -14,6 +14,9 @@ if [[ $# -gt 1 || ! $port =~ ^[1-9][0-9]{0,4}$ ]] || (( port > 65535 || port == 
   exit 2
 fi
 node_ready() { node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' 2>/dev/null; }
+if ! node_ready && [[ -x "$report_dir/.tools/node/bin/node" ]]; then
+  export PATH="$report_dir/.tools/node/bin:$PATH"
+fi
 if ! node_ready; then
   candidates=("${NVM_DIR:-$HOME/.nvm}"/versions/node/v*/bin/node)
   latest=$(printf '%s\n' "${candidates[@]}" | sort -V | tail -n 1)
